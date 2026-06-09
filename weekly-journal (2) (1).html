@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0D0D0F;
+    --bg-card: rgba(255,255,255,0.025);
+    --bg-card-hover: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.05);
+    --border-hover: rgba(255,255,255,0.1);
+    --text-primary: #E8E4DF;
+    --text-secondary: rgba(255,255,255,0.5);
+    --text-muted: rgba(255,255,255,0.25);
+    --text-dim: rgba(255,255,255,0.15);
+    --accent: #E8A87C;
+    --accent-dim: rgba(232,168,124,0.15);
+    --c-mood: #E8A87C;
+    --c-work: #85B8CB;
+    --c-health: #C3E8BD;
+    --c-social: #D4A5E5;
+    --c-growth: #F2D584;
+    --c-creative: #F4978E;
+    --font-display: 'Crimson Pro', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #0D0D0F 0%, #141418 40%, #18161E 100%);
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+
+  @keyframes fadeIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes slideIn { from { opacity:0; transform: translateX(-8px); } to { opacity:1; transform: translateX(0); } }
+  @keyframes pulse { 0%,100% { opacity:0.4; } 50% { opacity:1; } }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    backdrop-filter: blur(20px);
+    transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+  }
+  .card:hover { border-color: var(--border-hover); background: var(--bg-card-hover); }
+
+  .header-label {
+    font-family: var(--font-body);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 32px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .week-nav { display: flex; align-items: center; gap: 10px; margin-top: 24px; }
+  .nav-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    height: 36px; border-radius: 10px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-family: var(--font-body);
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+  .nav-arrow { width: 36px; }
+  .nav-today { width: auto; padding: 0 14px; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .save-pill {
+    font-family: var(--font-body); font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 20px;
+    background: rgba(195,232,189,0.1); color: #C3E8BD;
+  }
+  .save-pill.saving { animation: pulse 1.2s infinite; }
+
+  /* Tabs */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 28px; overflow-x: auto; gap: 0; }
+  .tab {
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+    color: rgba(255,255,255,0.35); font-family: var(--font-body); font-size: 12px;
+    font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 10px 16px; cursor: pointer; transition: all 0.3s; white-space: nowrap;
+  }
+  .tab:hover { color: rgba(255,255,255,0.6); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-icon { margin-right: 6px; font-size: 10px; }
+
+  /* Rating dots */
+  .rating-row { display: flex; align-items: center; gap: 4px; }
+  .rating-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.1);
+    cursor: pointer; transition: all 0.25s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-family: var(--font-body);
+    color: rgba(255,255,255,0.2); background: transparent;
+  }
+  .rating-dot:hover { border-color: rgba(255,255,255,0.3); transform: scale(1.15); }
+  .rating-dot.active { border-color: transparent; color: var(--bg-primary); font-weight: 600; transform: scale(1.1); }
+  .rating-dot.sm { width: 24px; height: 24px; font-size: 9px; }
+
+  /* Dimension cards */
+  .dim-card { padding: 16px 20px; margin-bottom: 10px; cursor: pointer; }
+  .dim-header { display: flex; align-items: center; justify-content: space-between; }
+  .dim-left { display: flex; align-items: center; gap: 12px; }
+  .dim-icon { font-size: 18px; }
+  .dim-name { font-family: var(--font-body); font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.8); }
+  .dim-bar { height: 3px; border-radius: 2px; background: rgba(255,255,255,0.06); width: 80px; margin-top: 6px; overflow: hidden; }
+  .dim-bar-fill { height: 100%; border-radius: 2px; transition: width 0.6s cubic-bezier(0.16,1,0.3,1); }
+  .dim-note-area {
+    overflow: hidden; max-height: 0; opacity: 0;
+    transition: max-height 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s, margin 0.3s;
+    margin-top: 0;
+  }
+  .dim-note-area.open { max-height: 220px; opacity: 1; margin-top: 14px; }
+
+  /* Textareas */
+  .text-area {
+    width: 100%; min-height: 100px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; color: var(--text-primary);
+    font-family: var(--font-display); font-size: 15px; line-height: 1.7;
+    padding: 16px; resize: vertical; outline: none;
+    transition: border-color 0.3s;
+  }
+  .text-area:focus { border-color: rgba(232,168,124,0.3); }
+  .text-area::placeholder { color: var(--text-dim); font-style: italic; }
+
+  /* Mood buttons */
+  .mood-btn {
+    width: 36px; height: 36px; border-radius: 10px;
+    border: 1.5px solid rgba(255,255,255,0.06); background: transparent;
+    font-size: 18px; cursor: pointer; transition: all 0.25s;
+    display: flex; align-items: center; justify-content: center; opacity: 0.5;
+  }
+  .mood-btn:hover { border-color: rgba(255,255,255,0.15); opacity: 0.8; transform: scale(1.1); }
+  .mood-btn.active { border-color: rgba(232,168,124,0.4); background: rgba(232,168,124,0.1); opacity: 1; transform: scale(1.1); }
+
+  /* Daily row */
+  .daily-row { padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .daily-row.today { border-color: rgba(232,168,124,0.2); }
+  .day-info { display: flex; align-items: center; gap: 12px; }
+  .today-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+  .day-name { font-family: var(--font-body); font-size: 13px; color: rgba(255,255,255,0.6); }
+  .day-name.today { font-weight: 600; color: var(--text-primary); }
+  .day-date { font-family: var(--font-body); font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .mood-row { display: flex; gap: 6px; }
+
+  /* Reflect section */
+  .reflect-card { padding: 24px; margin-bottom: 20px; }
+  .reflect-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .reflect-icon { font-size: 14px; color: var(--accent); }
+  .reflect-label { font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
+
+  /* Archive */
+  .section-label { font-family: var(--font-body); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 18px; }
+  .week-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .week-chip {
+    padding: 8px 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg-card);
+    cursor: pointer; transition: all 0.2s;
+    font-family: var(--font-body); font-size: 13px; color: var(--text-secondary);
+  }
+  .week-chip:hover { border-color: var(--border-hover); color: rgba(255,255,255,0.8); }
+  .week-chip.active { border-color: rgba(232,168,124,0.3); color: var(--accent); background: rgba(232,168,124,0.06); }
+
+  .empty-state { padding: 40px; text-align: center; }
+  .empty-icon { font-size: 28px; margin-bottom: 12px; opacity: 0.3; }
+  .empty-text { font-family: var(--font-body); font-size: 13px; color: rgba(255,255,255,0.3); }
+
+  .footer {
+    margin-top: 48px; text-align: center;
+    font-family: var(--font-body); font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: rgba(255,255,255,0.1);
+  }
+
+  .score-card { padding: 20px; margin-top: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .score-label { font-family: var(--font-body); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 4px; }
+  .score-sub { font-family: var(--font-body); font-size: 11px; color: rgba(255,255,255,0.4); }
+
+  .mood-chart-card { padding: 20px; margin-top: 16px; }
+  .mood-chart-label { font-family: var(--font-body); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 12px; }
+
+  .tab-panel { animation: fadeIn 0.5s ease; }
+  .hidden { display: none; }
+
+  /* Photo Gallery */
+  .photo-dropzone {
+    border: 2px dashed rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .photo-dropzone:hover, .photo-dropzone.dragover {
+    border-color: rgba(232,168,124,0.4);
+    background: rgba(232,168,124,0.03);
+  }
+  .photo-dropzone.dragover { transform: scale(1.01); }
+  .dropzone-icon { font-size: 32px; opacity: 0.2; margin-bottom: 12px; }
+  .dropzone-text { font-family: var(--font-body); font-size: 13px; color: rgba(255,255,255,0.3); }
+  .dropzone-sub { font-family: var(--font-body); font-size: 11px; color: rgba(255,255,255,0.15); margin-top: 6px; }
+  .photo-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .photo-item {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+    animation: fadeIn 0.5s ease;
+  }
+  .photo-item:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+  .photo-item img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+    cursor: pointer;
+    transition: filter 0.3s;
+  }
+  .photo-item:hover img { filter: brightness(1.05); }
+  .photo-caption-wrap { padding: 10px 12px; }
+  .photo-caption {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-style: italic;
+    line-height: 1.5;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+  }
+  .photo-caption::placeholder { color: var(--text-dim); }
+  .photo-delete {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.7);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: all 0.2s;
+  }
+  .photo-item:hover .photo-delete { opacity: 1; }
+  .photo-delete:hover { background: rgba(244,151,142,0.6); color: #fff; }
+
+  .photo-count {
+    font-family: var(--font-body); font-size: 11px;
+    color: var(--text-muted); letter-spacing: 0.08em;
+    margin-bottom: 16px;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.92);
+    backdrop-filter: blur(20px);
+    z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    animation: fadeIn 0.3s ease;
+  }
+  .lightbox img {
+    max-width: 90vw;
+    max-height: 90vh;
+    border-radius: 12px;
+    object-fit: contain;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .lightbox-close {
+    position: absolute; top: 20px; right: 24px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7); width: 40px; height: 40px; border-radius: 50%;
+    font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .lightbox-close:hover { background: rgba(255,255,255,0.2); color: #fff; }
+  .lightbox-caption {
+    position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-display); font-size: 16px; font-style: italic;
+    color: rgba(255,255,255,0.7); text-align: center; max-width: 80vw;
+  }
+  .lightbox-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.6); width: 44px; height: 44px; border-radius: 50%;
+    font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .lightbox-nav:hover { background: rgba(255,255,255,0.15); color: #fff; }
+  .lightbox-nav.prev { left: 20px; }
+  .lightbox-nav.next { right: 20px; }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 24px; }
+    .dim-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .rating-row { margin-top: 4px; }
+    .score-card { flex-direction: column; align-items: flex-start; }
+    .daily-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .photo-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <!-- Header -->
+  <div style="animation: fadeIn 0.6s ease; margin-bottom: 40px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px;">
+      <div>
+        <div class="header-label">Weekly Journal</div>
+        <h1 id="weekTitle"></h1>
+      </div>
+      <span class="save-pill" id="saveIndicator" style="opacity:0.6">Saved</span>
+    </div>
+    <div class="week-nav">
+      <button class="nav-btn nav-arrow" onclick="shiftWeek(-1)">←</button>
+      <button class="nav-btn nav-today" onclick="goToday()">Today</button>
+      <button class="nav-btn nav-arrow" onclick="shiftWeek(1)">→</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" id="tabs"></div>
+
+  <!-- Tab Panels -->
+  <div id="panel-dimensions" class="tab-panel"></div>
+  <div id="panel-daily" class="tab-panel hidden"></div>
+  <div id="panel-reflect" class="tab-panel hidden"></div>
+  <div id="panel-photos" class="tab-panel hidden"></div>
+  <div id="panel-history" class="tab-panel hidden"></div>
+
+  <div class="footer">◇ Weekly Journal ◇</div>
+</div>
+
+<script>
+const DIMS = [
+  { key:"mood", label:"Mood & Energy", icon:"◐", color:"#E8A87C" },
+  { key:"work", label:"Work & Career", icon:"◈", color:"#85B8CB" },
+  { key:"health", label:"Health & Body", icon:"◉", color:"#C3E8BD" },
+  { key:"social", label:"Relationships", icon:"◎", color:"#D4A5E5" },
+  { key:"growth", label:"Personal Growth", icon:"◇", color:"#F2D584" },
+  { key:"creative", label:"Creative & Play", icon:"◆", color:"#F4978E" },
+];
+const MOODS = ["😔","😕","😐","🙂","😊"];
+const TABS = [
+  { key:"dimensions", label:"Dimensions", icon:"◈" },
+  { key:"daily", label:"Daily Pulse", icon:"◐" },
+  { key:"reflect", label:"Reflect", icon:"◇" },
+  { key:"photos", label:"Photos", icon:"◑" },
+  { key:"history", label:"Archive", icon:"◎" },
+];
+const REFLECTIONS = [
+  { key:"highlights", label:"Highlights & Wins", placeholder:"What went well this week? What are you proud of?", icon:"✦" },
+  { key:"challenges", label:"Challenges & Lessons", placeholder:"What was difficult? What did you learn from it?", icon:"⟡" },
+  { key:"gratitude", label:"Gratitude", placeholder:"What are you grateful for this week?", icon:"❋" },
+  { key:"intentions", label:"Next Week Intentions", placeholder:"What do you want to focus on or change next week?", icon:"→" },
+];
+
+let currentWeekId, data, activeTab = "dimensions", expandedDim = null, saveTimer = null;
+
+function getWeekId(date) {
+  const d = new Date(date); d.setHours(0,0,0,0);
+  d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+  const w1 = new Date(d.getFullYear(), 0, 4);
+  const wn = 1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay()+6)%7)) / 7);
+  return `${d.getFullYear()}-W${String(wn).padStart(2,'0')}`;
+}
+
+function getWeekDates(wid) {
+  const [y, ws] = wid.split('-W');
+  const jan4 = new Date(parseInt(y), 0, 4);
+  const dow = jan4.getDay() || 7;
+  const mon = new Date(jan4);
+  mon.setDate(jan4.getDate() - dow + 1 + (parseInt(ws)-1)*7);
+  const days = [];
+  for (let i=0; i<7; i++) { const d = new Date(mon); d.setDate(mon.getDate()+i); days.push(d); }
+  return days;
+}
+
+function fmtWeekLabel(wid) {
+  const ds = getWeekDates(wid);
+  const s = ds[0].toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const e = ds[6].toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  return `${s} — ${e}`;
+}
+
+function emptyWeek() {
+  const dims = {};
+  DIMS.forEach(d => dims[d.key] = { rating:0, note:"" });
+  return { dimensions:dims, dailyMoods:Array(7).fill(null), highlights:"", challenges:"", gratitude:"", intentions:"", weekScore:0, photos:[] };
+}
+
+function storageKey(wid) { return `journal_${wid}`; }
+
+function loadWeek(wid) {
+  currentWeekId = wid;
+  try {
+    const raw = localStorage.getItem(storageKey(wid));
+    data = raw ? JSON.parse(raw) : emptyWeek();
+  } catch { data = emptyWeek(); }
+  // Ensure all dims exist
+  DIMS.forEach(d => { if (!data.dimensions[d.key]) data.dimensions[d.key] = {rating:0,note:""}; });
+  if (!data.dailyMoods) data.dailyMoods = Array(7).fill(null);
+  if (!data.photos) data.photos = [];
+  render();
+}
+
+function save() {
+  if (saveTimer) clearTimeout(saveTimer);
+  const ind = document.getElementById('saveIndicator');
+  ind.textContent = 'Saving…'; ind.style.opacity = '1'; ind.classList.add('saving');
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(storageKey(currentWeekId), JSON.stringify(data)); } catch(e) { console.error(e); }
+    ind.textContent = 'Saved'; ind.style.opacity = '0.6'; ind.classList.remove('saving');
+  }, 600);
+}
+
+function shiftWeek(delta) {
+  const ds = getWeekDates(currentWeekId);
+  const s = new Date(ds[0]); s.setDate(s.getDate() + delta*7);
+  loadWeek(getWeekId(s));
+}
+function goToday() { loadWeek(getWeekId(new Date())); }
+
+function getAllWeeks() {
+  const weeks = [];
+  for (let i=0; i<localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k.startsWith('journal_')) weeks.push(k.replace('journal_',''));
+  }
+  return weeks.sort().reverse();
+}
+
+function switchTab(key) {
+  activeTab = key;
+  TABS.forEach(t => {
+    document.getElementById(`panel-${t.key}`).classList.toggle('hidden', t.key !== key);
+  });
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.key === key));
+  renderPanel(key);
+}
+
+// ---- RENDERING ----
+
+function render() {
+  document.getElementById('weekTitle').textContent = fmtWeekLabel(currentWeekId);
+
+  // Tabs
+  const tabsEl = document.getElementById('tabs');
+  if (!tabsEl.children.length) {
+    TABS.forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = `tab ${t.key === activeTab ? 'active' : ''}`;
+      btn.dataset.key = t.key;
+      btn.innerHTML = `<span class="tab-icon">${t.icon}</span>${t.label}`;
+      btn.onclick = () => switchTab(t.key);
+      tabsEl.appendChild(btn);
+    });
+  }
+  renderPanel(activeTab);
+}
+
+function renderPanel(key) {
+  if (key === 'dimensions') renderDimensions();
+  else if (key === 'daily') renderDaily();
+  else if (key === 'reflect') renderReflect();
+  else if (key === 'photos') renderPhotos();
+  else if (key === 'history') renderHistory();
+}
+
+function renderSpiderSVG() {
+  const cx=130, cy=130, maxR=100;
+  let svg = `<svg viewBox="0 0 260 260" width="260" height="260" style="display:block;margin:0 auto;">`;
+  // Grid
+  for (let lv=1; lv<=5; lv++) {
+    let pts = DIMS.map((_,i) => {
+      const a = (Math.PI*2*i)/DIMS.length - Math.PI/2;
+      const r = (lv/5)*maxR;
+      return `${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}`;
+    }).join(' ');
+    svg += `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/>`;
+  }
+  // Spokes
+  DIMS.forEach((_,i) => {
+    const a = (Math.PI*2*i)/DIMS.length - Math.PI/2;
+    svg += `<line x1="${cx}" y1="${cy}" x2="${cx+maxR*Math.cos(a)}" y2="${cy+maxR*Math.sin(a)}" stroke="rgba(255,255,255,0.03)" stroke-width="0.5"/>`;
+  });
+  // Data polygon
+  let dataPts = DIMS.map((d,i) => {
+    const a = (Math.PI*2*i)/DIMS.length - Math.PI/2;
+    const r = ((data.dimensions[d.key]?.rating||0)/5)*maxR;
+    return `${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}`;
+  }).join(' ');
+  svg += `<polygon points="${dataPts}" fill="rgba(232,168,124,0.1)" stroke="#E8A87C" stroke-width="1.5" stroke-linejoin="round"/>`;
+  // Data dots + labels
+  DIMS.forEach((d,i) => {
+    const a = (Math.PI*2*i)/DIMS.length - Math.PI/2;
+    const r = ((data.dimensions[d.key]?.rating||0)/5)*maxR;
+    svg += `<circle cx="${cx+r*Math.cos(a)}" cy="${cy+r*Math.sin(a)}" r="3" fill="${d.color}"/>`;
+    const lx = cx+118*Math.cos(a), ly = cy+118*Math.sin(a);
+    svg += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" style="font-family:'DM Sans',sans-serif;font-size:10px;fill:rgba(255,255,255,0.45);letter-spacing:0.05em;">${d.label.split(' ')[0]}</text>`;
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+function renderDimensions() {
+  const el = document.getElementById('panel-dimensions');
+  let html = '';
+
+  // Spider chart
+  html += `<div class="card" style="padding:24px;margin-bottom:24px;">${renderSpiderSVG()}</div>`;
+
+  // Dimension cards
+  DIMS.forEach((dim, idx) => {
+    const val = data.dimensions[dim.key] || {rating:0, note:""};
+    const isOpen = expandedDim === dim.key;
+    let dots = '';
+    for (let n=1; n<=5; n++) {
+      const act = val.rating >= n;
+      dots += `<button class="rating-dot ${act?'active':''}" style="${act?'background:'+dim.color:''}" onclick="event.stopPropagation();setDimRating('${dim.key}',${n})">${n}</button>`;
+    }
+    html += `
+      <div class="card dim-card" style="animation:slideIn 0.4s ease ${idx*0.06}s both" onclick="toggleDim('${dim.key}')">
+        <div class="dim-header">
+          <div class="dim-left">
+            <span class="dim-icon" style="color:${dim.color}">${dim.icon}</span>
+            <div>
+              <div class="dim-name">${dim.label}</div>
+              <div class="dim-bar"><div class="dim-bar-fill" style="width:${(val.rating/5)*100}%;background:${dim.color}"></div></div>
+            </div>
+          </div>
+          <div class="rating-row">${dots}</div>
+        </div>
+        <div class="dim-note-area ${isOpen?'open':''}">
+          <textarea class="text-area" style="min-height:70px" placeholder="Notes on ${dim.label.toLowerCase()}…" oninput="setDimNote('${dim.key}',this.value)" onclick="event.stopPropagation()">${val.note||''}</textarea>
+        </div>
+      </div>`;
+  });
+
+  // Week score
+  let scoreDots = '';
+  for (let n=1; n<=10; n++) {
+    const act = data.weekScore >= n;
+    scoreDots += `<button class="rating-dot sm ${act?'active':''}" style="${act?'background:#E8A87C':''}" onclick="setWeekScore(${n})">${n}</button>`;
+  }
+  html += `
+    <div class="card score-card">
+      <div>
+        <div class="score-label">Overall Week Score</div>
+        <div class="score-sub">How would you rate this week overall?</div>
+      </div>
+      <div class="rating-row">${scoreDots}</div>
+    </div>`;
+
+  el.innerHTML = html;
+}
+
+function renderDaily() {
+  const el = document.getElementById('panel-daily');
+  const dates = getWeekDates(currentWeekId);
+  const todayStr = new Date().toDateString();
+
+  let html = `<div class="section-label">Track your daily mood</div>`;
+
+  dates.forEach((d, i) => {
+    const isToday = d.toDateString() === todayStr;
+    let moodBtns = '';
+    MOODS.forEach((m, mi) => {
+      moodBtns += `<button class="mood-btn ${data.dailyMoods[i]===mi?'active':''}" onclick="setMood(${i},${mi})">${m}</button>`;
+    });
+    html += `
+      <div class="card daily-row ${isToday?'today':''}" style="animation:slideIn 0.4s ease ${i*0.05}s both">
+        <div class="day-info">
+          ${isToday?'<div class="today-dot"></div>':''}
+          <div>
+            <div class="day-name ${isToday?'today':''}">${d.toLocaleDateString('en-US',{weekday:'long'})}</div>
+            <div class="day-date">${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+          </div>
+        </div>
+        <div class="mood-row">${moodBtns}</div>
+      </div>`;
+  });
+
+  // Mood wave
+  let svgPts = [];
+  let circles = '';
+  dates.forEach((d, i) => {
+    const m = data.dailyMoods[i];
+    const x = 40 + i*75;
+    const y = m !== null ? 65 - m*14 : 40;
+    const op = m !== null ? 0.8 : 0.1;
+    const r = m !== null ? 5 : 3;
+    circles += `<circle cx="${x}" cy="${y}" r="${r}" fill="#E8A87C" opacity="${op}"/>`;
+    circles += `<text x="${x}" y="76" text-anchor="middle" style="font-size:9px;font-family:'DM Sans',sans-serif;fill:rgba(255,255,255,0.2)">${d.toLocaleDateString('en-US',{weekday:'narrow'})}</text>`;
+    if (m !== null) svgPts.push(`${x},${y}`);
+  });
+  let polyline = svgPts.length > 1 ? `<polyline points="${svgPts.join(' ')}" fill="none" stroke="#E8A87C" stroke-width="1.5" opacity="0.3" stroke-linejoin="round"/>` : '';
+
+  html += `
+    <div class="card mood-chart-card">
+      <div class="mood-chart-label">Mood Wave</div>
+      <svg viewBox="0 0 560 80" width="100%" height="80" style="overflow:visible">${polyline}${circles}</svg>
+    </div>`;
+
+  el.innerHTML = html;
+}
+
+function renderReflect() {
+  const el = document.getElementById('panel-reflect');
+  let html = '';
+  REFLECTIONS.forEach((s, idx) => {
+    html += `
+      <div class="card reflect-card" style="animation:fadeIn 0.5s ease ${idx*0.08}s both">
+        <div class="reflect-header">
+          <span class="reflect-icon">${s.icon}</span>
+          <div class="reflect-label">${s.label}</div>
+        </div>
+        <textarea class="text-area" placeholder="${s.placeholder}" oninput="setField('${s.key}',this.value)">${data[s.key]||''}</textarea>
+      </div>`;
+  });
+  el.innerHTML = html;
+}
+
+function renderHistory() {
+  const el = document.getElementById('panel-history');
+  const weeks = getAllWeeks();
+  let html = `<div class="section-label">${weeks.length} week${weeks.length!==1?'s':''} journaled</div>`;
+  if (!weeks.length) {
+    html += `<div class="card empty-state"><div class="empty-icon">◇</div><div class="empty-text">No entries yet. Start journaling to build your archive.</div></div>`;
+  } else {
+    html += `<div class="week-chips">`;
+    weeks.forEach(w => {
+      html += `<button class="week-chip ${w===currentWeekId?'active':''}" onclick="loadWeek('${w}');switchTab('dimensions')">${fmtWeekLabel(w)}</button>`;
+    });
+    html += `</div>`;
+  }
+  el.innerHTML = html;
+}
+
+// ---- DATA ACTIONS ----
+
+function setDimRating(key, n) {
+  data.dimensions[key].rating = data.dimensions[key].rating === n ? 0 : n;
+  save(); renderDimensions();
+}
+function setDimNote(key, val) {
+  data.dimensions[key].note = val;
+  save();
+}
+function toggleDim(key) {
+  expandedDim = expandedDim === key ? null : key;
+  renderDimensions();
+}
+function setWeekScore(n) {
+  data.weekScore = data.weekScore === n ? 0 : n;
+  save(); renderDimensions();
+}
+function setMood(dayIdx, moodIdx) {
+  data.dailyMoods[dayIdx] = data.dailyMoods[dayIdx] === moodIdx ? null : moodIdx;
+  save(); renderDaily();
+}
+function setField(key, val) {
+  data[key] = val;
+  save();
+}
+
+// ---- PHOTOS ----
+
+function renderPhotos() {
+  const el = document.getElementById('panel-photos');
+  const photos = data.photos || [];
+
+  let html = `
+    <div class="photo-dropzone" id="photoDropzone" onclick="document.getElementById('photoFileInput').click()">
+      <input type="file" id="photoFileInput" class="photo-input" accept="image/*" multiple onchange="handlePhotoUpload(this.files)" onclick="event.stopPropagation()">
+      <div class="dropzone-icon">◑</div>
+      <div class="dropzone-text">Drop photos here or click to browse</div>
+      <div class="dropzone-sub">JPG, PNG, WebP — stored locally in your browser</div>
+    </div>`;
+
+  if (photos.length) {
+    html += `<div class="photo-count">${photos.length} photo${photos.length !== 1 ? 's' : ''} this week</div>`;
+    html += `<div class="photo-grid">`;
+    photos.forEach((p, i) => {
+      html += `
+        <div class="photo-item" style="animation-delay:${i * 0.06}s">
+          <img src="${p.src}" alt="${p.caption || 'Week photo'}" onclick="openLightbox(${i})" loading="lazy">
+          <button class="photo-delete" onclick="event.stopPropagation();deletePhoto(${i})" title="Remove photo">×</button>
+          <div class="photo-caption-wrap">
+            <textarea class="photo-caption" rows="1" placeholder="Add a caption…" oninput="autoGrow(this);setPhotoCaption(${i},this.value)">${p.caption || ''}</textarea>
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  }
+
+  el.innerHTML = html;
+
+  // Setup drag-and-drop
+  const dz = document.getElementById('photoDropzone');
+  if (dz) {
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => { dz.classList.remove('dragover'); });
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length) handlePhotoUpload(files);
+    });
+  }
+
+  // Auto-grow captions
+  document.querySelectorAll('.photo-caption').forEach(ta => autoGrow(ta));
+}
+
+function autoGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+function handlePhotoUpload(files) {
+  const maxSize = 800; // resize to max 800px for localStorage efficiency
+  let pending = files.length;
+
+  Array.from(files).forEach(file => {
+    if (!file.type.startsWith('image/')) { pending--; return; }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        // Resize
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > maxSize || h > maxSize) {
+          if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+          else { w = Math.round(w * maxSize / h); h = maxSize; }
+        }
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+        if (!data.photos) data.photos = [];
+        data.photos.push({
+          src: dataUrl,
+          caption: '',
+          added: new Date().toISOString()
+        });
+
+        pending--;
+        if (pending <= 0) {
+          save();
+          renderPhotos();
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function deletePhoto(idx) {
+  if (!confirm('Remove this photo?')) return;
+  data.photos.splice(idx, 1);
+  save();
+  renderPhotos();
+}
+
+function setPhotoCaption(idx, val) {
+  if (data.photos[idx]) {
+    data.photos[idx].caption = val;
+    save();
+  }
+}
+
+function openLightbox(idx) {
+  const photos = data.photos || [];
+  if (!photos.length) return;
+
+  let currentIdx = idx;
+
+  function renderLB() {
+    const p = photos[currentIdx];
+    const existing = document.getElementById('lightbox');
+    if (existing) existing.remove();
+
+    const lb = document.createElement('div');
+    lb.id = 'lightbox';
+    lb.className = 'lightbox';
+    lb.onclick = (e) => { if (e.target === lb) closeLightbox(); };
+    lb.innerHTML = `
+      <button class="lightbox-close" onclick="closeLightbox()">×</button>
+      ${photos.length > 1 ? `<button class="lightbox-nav prev" onclick="event.stopPropagation();lbNav(-1)">←</button>` : ''}
+      ${photos.length > 1 ? `<button class="lightbox-nav next" onclick="event.stopPropagation();lbNav(1)">→</button>` : ''}
+      <img src="${p.src}" alt="${p.caption || ''}">
+      ${p.caption ? `<div class="lightbox-caption">${p.caption}</div>` : ''}
+    `;
+    document.body.appendChild(lb);
+    document.body.style.overflow = 'hidden';
+  }
+
+  window.lbNav = function(delta) {
+    currentIdx = (currentIdx + delta + photos.length) % photos.length;
+    renderLB();
+  };
+
+  // Keyboard nav
+  window._lbKeyHandler = function(e) {
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') window.lbNav(-1);
+    else if (e.key === 'ArrowRight') window.lbNav(1);
+  };
+  document.addEventListener('keydown', window._lbKeyHandler);
+
+  renderLB();
+}
+
+function closeLightbox() {
+  const lb = document.getElementById('lightbox');
+  if (lb) lb.remove();
+  document.body.style.overflow = '';
+  if (window._lbKeyHandler) {
+    document.removeEventListener('keydown', window._lbKeyHandler);
+    window._lbKeyHandler = null;
+  }
+}
+
+// Init
+loadWeek(getWeekId(new Date()));
+</script>
+
+</body>
+</html>
